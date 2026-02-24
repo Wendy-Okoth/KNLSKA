@@ -11,8 +11,9 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from requests.auth import HTTPBasicAuth
 from decouple import config
-
+import uuid
 from .models import Book, Membership
+from django.core.exceptions import ValidationError
 
 # --- HELPER: GET MPESA TOKEN ---
 def get_mpesa_token():
@@ -145,15 +146,33 @@ def scan_page(request):
 @login_required
 def verify_book(request):
     if request.method == "POST":
-        data = json.loads(request.body)
-        scanned_id = data.get('unique_tag')
+        # 1. Check Membership Status first
+        membership = Membership.objects.filter(user=request.user).first()
+        if not membership or not membership.is_active or membership.expiry_date < timezone.now():
+            return JsonResponse({
+                'status': 'error', 
+                'message': '🚨 Access Denied: Please activate your membership to verify books.'
+            }, status=403)
+
         try:
+            data = json.loads(request.body)
+            scanned_id = data.get('unique_tag')
+            
+            # 2. Try to find the book using the scanned string
+            # UUIDField is smart enough to handle the string-to-UUID conversion usually,
+            # but wrapping it in Book.objects.get(unique_tag=scanned_id) is the standard way.
             book = Book.objects.get(unique_tag=scanned_id)
+            
             return JsonResponse({
                 'status': 'success',
-                'title': book.title,
+                'title': book.title.upper(),
                 'author': book.author,
-                'message': '✅ GENUINE KNLS COPY'
+                'message': '✅ GENUINE KNLS KASARANI COPY'
             })
-        except Book.DoesNotExist:
-            return JsonResponse({'status': 'error', 'message': '🚨 COUNTERFEIT ALERT!'}, status=404)
+            
+        except (Book.DoesNotExist, ValueError, ValidationError):
+            # ValueError/ValidationError handles cases where the scanned QR isn't a valid UUID format
+            return JsonResponse({
+                'status': 'error', 
+                'message': '🚨 COUNTERFEIT ALERT: This tag is not registered in our system!'
+            }, status=404)

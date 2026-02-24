@@ -1,6 +1,6 @@
 {% extends "base_reader.html" %}
 
-{% block dashboard_content %}
+{% block content %}
 <div class="max-w-2xl mx-auto">
     <div class="text-center mb-8">
         <h2 class="text-3xl font-black text-pine tracking-tighter uppercase italic">AuthentiLib Scanner</h2>
@@ -23,7 +23,7 @@
     <div class="mt-8 grid grid-cols-2 gap-4">
         <div class="bg-pine/5 p-4 rounded-2xl border border-pine/10">
             <p class="text-[10px] font-black text-pine uppercase mb-1">Status</p>
-            <p class="text-sm font-bold text-gray-700">Camera Active</p>
+            <p id="camera-status" class="text-sm font-bold text-gray-700">Waiting for Camera...</p>
         </div>
         <div class="bg-accent_brown/5 p-4 rounded-2xl border border-accent_brown/10">
             <p class="text-[10px] font-black text-accent_brown uppercase mb-1">Branch</p>
@@ -35,15 +35,21 @@
 <script src="https://unpkg.com/html5-qrcode"></script>
 
 <script>
+    // Initialize Scanner
     const scanner = new Html5QrcodeScanner("reader", { 
         fps: 15, 
         qrbox: { width: 250, height: 250 },
-        aspectRatio: 1.0
+        aspectRatio: 1.0,
+        rememberLastUsedCamera: true
     });
 
     function onScanSuccess(decodedText) {
-        scanner.clear(); // Stop scanning once we find a code
+        // Stop scanning immediately to prevent multiple fetches
+        scanner.clear();
         
+        // Update Status
+        document.getElementById('camera-status').innerText = "Processing...";
+
         // Send to Django for verification
         fetch("{% url 'verify-book' %}", {
             method: "POST",
@@ -73,13 +79,47 @@
                 title.innerText = "AUTHENTICATION FAILED";
                 msg.innerText = data.message;
             }
+        })
+        .catch(err => {
+            console.error("Scan Error:", err);
+            alert("Connection error. Please try again.");
         });
     }
 
-    scanner.render(onScanSuccess);
+    function onScanError(errorMessage) {
+        // We usually leave this empty to keep the scanner running silently
+    }
+
+    // Render the scanner
+    scanner.render(onScanSuccess, onScanError);
+
+    // After scanner starts, update UI
+    setTimeout(() => {
+        const startBtn = document.querySelector('#reader button');
+        if(startBtn) {
+            startBtn.classList.add('bg-pine', 'text-white', 'px-6', 'py-2', 'rounded-lg', 'font-bold');
+        }
+        document.getElementById('camera-status').innerText = "Camera Active";
+    }, 1000);
 
     function restartScanner() {
         location.reload();
     }
 </script>
+
+<style>
+    /* Styling the raw library elements to match your Pine theme */
+    #reader { border: none !important; }
+    #reader__scan_region video { border-radius: 2rem !important; object-fit: cover !important; }
+    #reader__dashboard_section_csr button {
+        background-color: #01796F !important;
+        color: white !important;
+        border-radius: 1rem !important;
+        padding: 10px 20px !important;
+        text-transform: uppercase !important;
+        font-weight: 800 !important;
+        border: none !important;
+        margin-top: 10px !important;
+    }
+</style>
 {% endblock %}
