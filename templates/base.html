@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KNLS KA | AuthentiLib</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pine: '#01796F',
+                        light_brown: '#F5E6D3',
+                        accent_brown: '#D2B48C'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#FAF9F6] font-sans text-gray-900 flex flex-col min-h-screen">
+    <nav class="bg-white border-b border-light_brown py-4 px-6 flex justify-between items-center sticky top-0 z-50">
+        <h1 class="text-2xl font-black tracking-tighter italic text-pine">
+            <a href="{% url 'home' %}">KNLS <span class="text-accent_brown">KA</span></a>
+        </h1>
+        <div class="space-x-6 font-bold text-xs uppercase tracking-widest">
+            <a href="{% url 'login' %}" class="text-pine hover:text-black transition">Login</a>
+            <a href="{% url 'signup' %}" class="bg-pine text-white px-5 py-2.5 rounded-full hover:bg-black transition shadow-md">Join Now</a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-6 flex-grow w-full">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-t border-light_brown py-12 mt-12">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+                <h3 class="text-pine font-black italic text-xl mb-4">KNLS KASARANI</h3>
+                <p class="text-gray-500 text-sm font-medium">Empowering the Kasarani community through access to knowledge and digital resources.</p>
+            </div>
+            <div>
+                <h4 class="font-black text-xs uppercase tracking-widest text-accent_brown mb-4">Quick Links</h4>
+                <ul class="text-sm space-y-2 font-bold">
+                    <li><a href="#" class="hover:text-pine">About KNLS</a></li>
+                    <li><a href="#" class="hover:text-pine">Library Rules</a></li>
+                    <li><a href="#" class="hover:text-pine">Contact Support</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-black text-xs uppercase tracking-widest text-accent_brown mb-4">Connect</h4>
+                <div class="flex space-x-4 text-pine text-xl">
+                    <i class="fab fa-facebook hover:text-black cursor-pointer"></i>
+                    <i class="fab fa-twitter hover:text-black cursor-pointer"></i>
+                    <i class="fab fa-instagram hover:text-black cursor-pointer"></i>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-12 pt-8 border-t border-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+            &copy; 2026 KNLS Kasarani Branch - AuthentiLib System
+        </div>
+    </footer>
+</body>
+</html>

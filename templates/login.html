@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-md mx-auto my-12">
+    <div class="bg-white border-2 border-light_brown rounded-[3rem] p-10 shadow-sm">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-black text-pine tracking-tighter italic uppercase">Welcome Back</h2>
+            <p class="text-accent_brown font-bold text-xs tracking-widest uppercase mt-1">KNLS Kasarani Access</p>
+        </div>
+
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+            <div>
+                <label class="block text-[10px] font-black text-pine uppercase mb-2 ml-4">Username</label>
+                <input type="text" name="username" required 
+                       class="w-full bg-gray-50 border-2 border-light_brown rounded-2xl py-4 px-6 focus:border-pine outline-none transition-all font-bold text-pine">
+            </div>
+            <div>
+                <label class="block text-[10px] font-black text-pine uppercase mb-2 ml-4">Password</label>
+                <input type="password" name="password" required 
+                       class="w-full bg-gray-50 border-2 border-light_brown rounded-2xl py-4 px-6 focus:border-pine outline-none transition-all font-bold text-pine">
+            </div>
+
+            <button type="submit" class="w-full bg-pine text-white py-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-black transition-all shadow-lg active:scale-95">
+                Sign In
+            </button>
+        </form>
+
+        <div class="mt-8 text-center">
+            <p class="text-gray-400 text-sm font-medium">New to KNLS KA? 
+                <a href="{% url 'signup' %}" class="text-pine font-black hover:underline italic">Create an Account</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

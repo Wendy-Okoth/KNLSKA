@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex flex-col md:flex-row gap-8">
+    <aside class="w-full md:w-64 space-y-2">
+        <div class="bg-white border border-light_brown rounded-[2rem] p-6 shadow-sm">
+            <p class="text-[10px] font-black text-accent_brown uppercase tracking-widest mb-6">Reader Dashboard</p>
+            <nav class="space-y-1">
+                <a href="{% url 'explore' %}" class="flex items-center space-x-3 p-3 rounded-xl font-bold text-sm bg-pine text-white">
+                    <i class="fas fa-search"></i> <span>Explore Books</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-xl font-bold text-sm text-gray-500 hover:bg-light_brown/30 transition">
+                    <i class="fas fa-book"></i> <span>My Borrowed</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 p-3 rounded-xl font-bold text-sm text-gray-500 hover:bg-light_brown/30 transition">
+                    <i class="fas fa-qrcode"></i> <span>Scan & Verify</span>
+                </a>
+                <a href="{% url 'membership-pay' %}" class="flex items-center space-x-3 p-3 rounded-xl font-bold text-sm text-gray-500 hover:bg-light_brown/30 transition">
+                    <i class="fas fa-credit-card"></i> <span>Membership</span>
+                </a>
+                <hr class="my-4 border-light_brown">
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="flex items-center space-x-3 p-3 rounded-xl font-bold text-sm text-red-500 hover:bg-red-50 w-full text-left">
+                        <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                    </button>
+                </form>
+            </nav>
+        </div>
+    </aside>
+
+    <div class="flex-grow">
+        {% block dashboard_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

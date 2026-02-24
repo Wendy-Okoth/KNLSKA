@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="relative py-16">
+    <div class="max-w-4xl">
+        <h1 class="text-6xl font-black text-pine tracking-tighter italic mb-6 leading-none">
+            READ. KNOW.<br><span class="text-accent_brown">EMPOWER.</span>
+        </h1>
+        <p class="text-xl text-gray-600 mb-8 font-medium max-w-2xl">
+            Welcome to the Kenya National Library Service - Kasarani (KA). 
+            Access over 10,000 titles, dedicated study spaces, and high-speed internet.
+        </p>
+        
+        <div class="flex gap-4">
+            <a href="{% url 'login' %}" class="bg-pine text-white px-8 py-4 rounded-2xl font-black shadow-lg hover:bg-black transition-all">
+                GET STARTED
+            </a>
+            <a href="#info" class="bg-light_brown text-pine px-8 py-4 rounded-2xl font-black hover:bg-accent_brown/30 transition-all">
+                LIBRARY INFO
+            </a>
+        </div>
+    </div>
+</div>
+
+<div id="info" class="grid grid-cols-1 md:grid-cols-3 gap-8 py-12 border-t border-light_brown">
+    <div class="p-6">
+        <i class="fas fa-clock text-pine text-2xl mb-4"></i>
+        <h3 class="font-black text-lg mb-2">Opening Hours</h3>
+        <p class="text-sm text-gray-500 font-bold">Mon - Fri: 8:00 AM - 6:00 PM<br>Sat: 9:00 AM - 3:00 PM</p>
+    </div>
+    <div class="p-6">
+        <i class="fas fa-map-marker-alt text-pine text-2xl mb-4"></i>
+        <h3 class="font-black text-lg mb-2">Location</h3>
+        <p class="text-sm text-gray-500 font-bold">Kasarani, Near Mwiki Road<br>Nairobi, Kenya</p>
+    </div>
+    <div class="p-6">
+        <i class="fas fa-shield-alt text-pine text-2xl mb-4"></i>
+        <h3 class="font-black text-lg mb-2">AuthentiLib™</h3>
+        <p class="text-sm text-gray-500 font-bold">Our proprietary counterfeit protection ensures you only borrow genuine library copies.</p>
+    </div>
+</div>
+{% endblock %}

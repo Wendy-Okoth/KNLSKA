@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-md mx-auto my-12">
+    <div class="bg-white border-2 border-light_brown rounded-[3rem] p-10 shadow-sm">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-black text-pine tracking-tighter italic uppercase">Join the Library</h2>
+            <p class="text-accent_brown font-bold text-xs tracking-widest uppercase mt-1">Start your journey at Kasarani</p>
+        </div>
+
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            {% for field in form %}
+                <div>
+                    <label class="block text-[10px] font-black text-pine uppercase mb-1 ml-4">{{ field.label }}</label>
+                    <div class="text-xs text-red-500 mb-1 ml-4">{{ field.errors }}</div>
+                    <input type="{{ field.field.widget.input_type|default:'text' }}" 
+                           name="{{ field.name }}" 
+                           class="w-full bg-gray-50 border-2 border-light_brown rounded-2xl py-4 px-6 focus:border-pine outline-none transition-all font-bold text-pine">
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="w-full bg-pine text-white py-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-black transition-all shadow-lg mt-4">
+                Register Now
+            </button>
+        </form>
+
+        <div class="mt-8 text-center">
+            <p class="text-gray-400 text-sm font-medium">Already a member? 
+                <a href="{% url 'login' %}" class="text-pine font-black hover:underline italic">Login here</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
