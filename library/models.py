@@ -2,6 +2,8 @@ import uuid
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 
 class Book(models.Model):
     title = models.CharField(max_length=255)
@@ -34,12 +36,41 @@ class Membership(models.Model):
         ('BI-ANNUAL', 'Bi-Annual - KES 600'),
         ('YEARLY', 'Yearly - KES 1000'),
     ]
+    
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    # Increased max_length to 12 to accommodate 'BI-ANNUAL'
     membership_type = models.CharField(max_length=12, choices=TIER_CHOICES, default='DAILY')
     start_date = models.DateTimeField(auto_now_add=True)
-    expiry_date = models.DateTimeField()
+    expiry_date = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=False)
 
     def __str__(self):
         return f"{self.user.username} - {self.membership_type}"
+
+    @property
+    def days_remaining(self):
+        """Calculates the number of days until the membership expires."""
+        if self.expiry_date and self.is_active:
+            now = timezone.now()
+            if self.expiry_date > now:
+                delta = self.expiry_date - now
+                # We add 1 if there's a partial day left to be user-friendly
+                return delta.days + (1 if delta.seconds > 0 else 0)
+        return 0
+
+class Profile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    status = models.CharField(max_length=10, default='PENDING') # PENDING or ACTIVE
+    expiry_date = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def days_left(self):
+        if self.expiry_date and self.status == 'ACTIVE':
+            remaining = self.expiry_date - timezone.now()
+            return max(0, remaining.days)
+        return 0
+
+# This signal ensures every new user gets a Profile automatically
+@receiver(post_save, sender=User)
+def create_user_profile(sender, instance, created, **kwargs):
+    if created:
+        Profile.objects.create(user=instance)

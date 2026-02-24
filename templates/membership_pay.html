@@ -1,62 +1,92 @@
-{% extends "base.html" %}
+{% extends "base_reader.html" %}
 
 {% block content %}
 <div class="max-w-4xl mx-auto">
     <div class="text-center mb-12">
-        <h2 class="text-4xl font-black text-pine tracking-tighter uppercase italic">Select Access Plan</h2>
-        <p class="text-accent_brown font-bold uppercase tracking-widest text-xs mt-2">KNLS Kasarani Branch Membership</p>
+        <h2 class="text-4xl font-black text-pine tracking-tighter uppercase italic">Secure Access</h2>
+        <p class="text-accent_brown font-bold uppercase tracking-widest text-xs mt-2">Enter your M-Pesa number and choose a plan</p>
     </div>
 
-    <form method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <form method="POST" class="space-y-8">
         {% csrf_token %}
         
-        <label class="relative group cursor-pointer">
-            <input type="radio" name="tier" value="DAILY" class="peer sr-only" checked>
-            <div class="p-8 bg-white border-2 border-light_brown rounded-[2.5rem] transition-all peer-checked:border-pine peer-checked:bg-pine/5 group-hover:shadow-md">
-                <div class="flex justify-between items-start mb-4">
-                    <span class="text-pine font-black italic tracking-tighter">DAILY</span>
-                    <i class="fas fa-check-circle text-pine opacity-0 peer-checked:opacity-100"></i>
-                </div>
-                <p class="text-4xl font-black text-gray-900 mb-1">KES 20</p>
-                <p class="text-accent_brown text-sm font-bold">Perfect for a quick study session.</p>
-            </div>
-        </label>
+        <div class="bg-white p-6 rounded-[2rem] border-2 border-light_brown shadow-sm focus-within:border-blue-700 transition-all">
+            <label class="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">M-Pesa Number (Format: 2547XXXXXXXX)</label>
+            <input type="text" name="phone_number" placeholder="254712345678" required
+                   class="w-full text-2xl font-black tracking-widest bg-transparent border-none focus:ring-0 outline-none text-black">
+        </div>
 
-        <label class="relative group cursor-pointer">
-            <input type="radio" name="tier" value="MONTHLY" class="peer sr-only">
-            <div class="p-8 bg-white border-2 border-light_brown rounded-[2.5rem] transition-all peer-checked:border-pine peer-checked:bg-pine/5 group-hover:shadow-md">
-                <div class="flex justify-between items-start mb-4">
-                    <span class="text-pine font-black italic tracking-tighter">MONTHLY</span>
-                    <i class="fas fa-check-circle text-pine opacity-0 peer-checked:opacity-100"></i>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <label class="relative group cursor-pointer">
+                <input type="radio" name="tier" value="DAILY" class="peer sr-only" checked>
+                <div class="p-8 bg-white border-2 border-light_brown rounded-[2.5rem] transition-all 
+                            peer-checked:border-blue-700 peer-checked:bg-blue-50/50 group-hover:shadow-md">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-400 font-black italic tracking-tighter peer-checked:text-blue-700">DAILY</span>
+                        <div class="w-4 h-4 rounded-full border-2 border-light_brown peer-checked:border-blue-700 peer-checked:bg-blue-700"></div>
+                    </div>
+                    <p class="text-4xl font-black text-gray-900 mb-1">KES 20</p>
+                    <p class="text-accent_brown text-xs font-bold uppercase">24 Hour Access</p>
                 </div>
-                <p class="text-4xl font-black text-gray-900 mb-1">KES 150</p>
-                <p class="text-accent_brown text-sm font-bold">Best value for regular students.</p>
-            </div>
-        </label>
+            </label>
 
-        <label class="relative group cursor-pointer">
-            <input type="radio" name="tier" value="BI-ANNUAL" class="peer sr-only">
-            <div class="p-8 bg-white border-2 border-light_brown rounded-[2.5rem] transition-all peer-checked:border-pine peer-checked:bg-pine/5 group-hover:shadow-md">
-                <div class="flex justify-between items-start mb-4">
-                    <span class="text-pine font-black italic tracking-tighter uppercase">Bi-Annual</span>
+            <label class="relative group cursor-pointer">
+                <input type="radio" name="tier" value="WEEKLY" class="peer sr-only">
+                <div class="p-8 bg-white border-2 border-light_brown rounded-[2.5rem] transition-all 
+                            peer-checked:border-blue-700 peer-checked:bg-blue-50/50 group-hover:shadow-md">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-400 font-black italic tracking-tighter peer-checked:text-blue-700">WEEKLY</span>
+                        <div class="w-4 h-4 rounded-full border-2 border-light_brown peer-checked:border-blue-700 peer-checked:bg-blue-700"></div>
+                    </div>
+                    <p class="text-4xl font-black text-gray-900 mb-1">KES 50</p>
+                    <p class="text-accent_brown text-xs font-bold uppercase">7 Days Access</p>
                 </div>
-                <p class="text-4xl font-black text-gray-900 mb-1">KES 600</p>
-                <p class="text-accent_brown text-sm font-bold">Long-term access, better savings.</p>
-            </div>
-        </label>
+            </label>
 
-        <label class="relative group cursor-pointer">
-            <input type="radio" name="tier" value="YEARLY" class="peer sr-only">
-            <div class="p-8 bg-pine border-2 border-pine rounded-[2.5rem] shadow-xl transition-all">
-                <div class="flex justify-between items-start mb-4">
-                    <span class="text-white font-black italic tracking-tighter uppercase">Full Year</span>
+            <label class="relative group cursor-pointer">
+                <input type="radio" name="tier" value="MONTHLY" class="peer sr-only">
+                <div class="p-8 bg-white border-2 border-light_brown rounded-[2.5rem] transition-all 
+                            peer-checked:border-blue-700 peer-checked:bg-blue-50/50 group-hover:shadow-md">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-400 font-black italic tracking-tighter peer-checked:text-blue-700">MONTHLY</span>
+                        <div class="w-4 h-4 rounded-full border-2 border-light_brown peer-checked:border-blue-700 peer-checked:bg-blue-700"></div>
+                    </div>
+                    <p class="text-4xl font-black text-gray-900 mb-1">KES 150</p>
+                    <p class="text-accent_brown text-xs font-bold uppercase">30 Days Access</p>
                 </div>
-                <p class="text-4xl font-black text-white mb-1">KES 1000</p>
-                <p class="text-white/80 text-sm font-bold">Premium Kasarani Library access.</p>
-            </div>
-        </label>
+            </label>
 
-        <button type="submit" class="md:col-span-2 bg-pine text-white py-5 rounded-2xl font-black text-xl hover:bg-black transition-all shadow-lg mt-4 flex items-center justify-center">
+            <label class="relative group cursor-pointer">
+                <input type="radio" name="tier" value="BI-ANNUAL" class="peer sr-only">
+                <div class="p-8 bg-white border-2 border-light_brown rounded-[2.5rem] transition-all 
+                            peer-checked:border-blue-700 peer-checked:bg-blue-50/50 group-hover:shadow-md">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-400 font-black italic tracking-tighter peer-checked:text-blue-700">BI-ANNUAL</span>
+                        <div class="w-4 h-4 rounded-full border-2 border-light_brown peer-checked:border-blue-700 peer-checked:bg-blue-700"></div>
+                    </div>
+                    <p class="text-4xl font-black text-gray-900 mb-1">KES 600</p>
+                    <p class="text-accent_brown text-xs font-bold uppercase">6 Months Access</p>
+                </div>
+            </label>
+
+            <label class="relative group cursor-pointer md:col-span-2">
+                <input type="radio" name="tier" value="YEARLY" class="peer sr-only">
+                <div class="p-8 bg-white border-2 border-light_brown rounded-[2.5rem] transition-all 
+                            peer-checked:border-blue-700 peer-checked:bg-blue-50 shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <span class="text-gray-400 font-black italic tracking-tighter uppercase peer-checked:text-blue-700">Yearly Gold Pass</span>
+                            <p class="text-5xl font-black text-gray-900 mb-1">KES 1000</p>
+                            <p class="text-accent_brown text-xs font-bold uppercase">365 Days Premium Access</p>
+                        </div>
+                        <i class="fas fa-crown text-blue-700/20 text-5xl"></i>
+                    </div>
+                </div>
+            </label>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-700 text-white py-5 rounded-2xl font-black text-xl hover:bg-black transition-all shadow-lg flex items-center justify-center">
             <i class="fas fa-lock mr-3"></i> SECURE PAYMENT
         </button>
     </form>

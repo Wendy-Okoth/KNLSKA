@@ -30,4 +30,6 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('scan/', views.scan_page, name='scan'),
     path('verify-book/', views.verify_book, name='verify-book'),
+    path('dashboard/', views.reader_dashboard, name='reader-dashboard'),
+    path('mpesa/callback/', views.mpesa_callback, name='mpesa-callback'),
 ]

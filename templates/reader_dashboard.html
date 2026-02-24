@@ -24,8 +24,20 @@
 
     <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-gray-100">
         <h3 class="text-gray-400 text-[10px] font-black uppercase tracking-widest">Account Status</h3>
-        <p class="text-5xl font-black text-pine mt-2 italic">Active</p>
-        <p class="mt-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Verified Member</p>
+        <p class="text-5xl font-black mt-2 italic {% if status == 'ACTIVE' %}text-pine{% else %}text-orange-500{% endif %}">
+            {{ status }}
+        </p>
+        <div class="mt-4">
+            {% if status == 'ACTIVE' %}
+                <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                    Verified Member: <span class="text-pine">{{ days_left }} Days Left</span>
+                </p>
+            {% else %}
+                <a href="{% url 'membership-pay' %}" class="text-xs font-bold text-red-500 uppercase tracking-widest hover:underline flex items-center">
+                    Payment Required <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            {% endif %}
+        </div>
     </div>
 
     <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-gray-100">

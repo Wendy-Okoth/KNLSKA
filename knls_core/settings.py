@@ -119,7 +119,8 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 # Add this at the bottom of settings.py
-LOGIN_REDIRECT_URL = 'explore'
+# Change this line
+LOGIN_REDIRECT_URL = 'reader-dashboard'
 LOGOUT_REDIRECT_URL = 'home'
 
 # Since login is a built-in view, we point it to your template in urls.py
