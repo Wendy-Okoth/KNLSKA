@@ -13,8 +13,7 @@
         <div id="scan-overlay" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center transition-all duration-500">
             <div id="status-icon" class="text-6xl mb-4 text-white"></div>
             <h3 id="res-title" class="text-2xl font-black text-white mb-2 leading-tight"></h3>
-            <p id="res-msg" class="text-white/90 font-bold mb-8"></p>
-            <button onclick="restartScanner()" class="bg-white text-gray-900 px-8 py-3 rounded-2xl font-black uppercase text-xs hover:bg-light_brown transition">
+            <div id="res-msg" class="text-white/90 font-bold mb-8"></div> <button onclick="restartScanner()" class="bg-white text-gray-900 px-8 py-3 rounded-2xl font-black uppercase text-xs hover:bg-light_brown transition">
                 Scan Another
             </button>
         </div>
@@ -35,7 +34,6 @@
 <script src="https://unpkg.com/html5-qrcode"></script>
 
 <script>
-    // Initialize Scanner
     const scanner = new Html5QrcodeScanner("reader", { 
         fps: 15, 
         qrbox: { width: 250, height: 250 },
@@ -44,13 +42,9 @@
     });
 
     function onScanSuccess(decodedText) {
-        // Stop scanning immediately to prevent multiple fetches
         scanner.clear();
-        
-        // Update Status
         document.getElementById('camera-status').innerText = "Processing...";
 
-        // Send to Django for verification
         fetch("{% url 'verify-book' %}", {
             method: "POST",
             headers: {
@@ -72,7 +66,17 @@
                 overlay.classList.add('bg-pine/95');
                 icon.innerHTML = '<i class="fas fa-check-circle"></i>';
                 title.innerText = data.title;
-                msg.innerText = data.message;
+
+                // Check if book is available to show the borrow button
+                let borrowBtnHtml = '';
+                if (data.is_available) {
+                    borrowBtnHtml = `
+                        <button onclick="processBorrow(${data.book_id})" class="mt-4 bg-white text-pine px-8 py-3 rounded-2xl font-black uppercase text-xs hover:bg-black hover:text-white transition-all shadow-xl">
+                            Confirm Borrowing
+                        </button>`;
+                }
+
+                msg.innerHTML = `<p>${data.message}</p>${borrowBtnHtml}`;
             } else {
                 overlay.classList.add('bg-red-600/95');
                 icon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
@@ -86,14 +90,27 @@
         });
     }
 
-    function onScanError(errorMessage) {
-        // We usually leave this empty to keep the scanner running silently
+    function processBorrow(bookId) {
+        fetch(`/borrow-book/${bookId}/`, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}",
+                "Content-Type": "application/json"
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            alert(data.message);
+            if(data.status === 'success') {
+                window.location.href = "{% url 'reader-dashboard' %}"; 
+            }
+        });
     }
 
-    // Render the scanner
+    function onScanError(errorMessage) {}
+
     scanner.render(onScanSuccess, onScanError);
 
-    // After scanner starts, update UI
     setTimeout(() => {
         const startBtn = document.querySelector('#reader button');
         if(startBtn) {
@@ -108,7 +125,6 @@
 </script>
 
 <style>
-    /* Styling the raw library elements to match your Pine theme */
     #reader { border: none !important; }
     #reader__scan_region video { border-radius: 2rem !important; object-fit: cover !important; }
     #reader__dashboard_section_csr button {

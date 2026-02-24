@@ -12,7 +12,7 @@ from django.views.decorators.csrf import csrf_exempt
 from requests.auth import HTTPBasicAuth
 from decouple import config
 import uuid
-from .models import Book, Membership
+from .models import Book, Membership, Loan
 from django.core.exceptions import ValidationError
 
 # --- HELPER: GET MPESA TOKEN ---
@@ -145,6 +145,64 @@ def scan_page(request):
 
 @login_required
 def verify_book(request):
+    if request.method == "POST":
+        # 1. Membership Guard
+        membership = Membership.objects.filter(user=request.user).first()
+        if not membership or not membership.is_active or membership.expiry_date < timezone.now():
+            return JsonResponse({
+                'status': 'error', 
+                'message': '🚨 Access Denied: Please activate your membership to verify books.'
+            }, status=403)
+
+        try:
+            data = json.loads(request.body)
+            scanned_id = data.get('unique_tag')
+            
+            # 2. Find Book
+            book = Book.objects.get(unique_tag=scanned_id)
+            
+            # Check if it's already borrowed by someone else
+            availability_msg = '✅ GENUINE KNLS KASARANI COPY' if book.is_available else '⚠️ GENUINE BUT CURRENTLY BORROWED'
+
+            return JsonResponse({
+                'status': 'success',
+                'book_id': book.id,  # Crucial for the borrow button
+                'title': book.title.upper(),
+                'author': book.author,
+                'is_available': book.is_available,
+                'message': availability_msg
+            })
+            
+        except (Book.DoesNotExist, ValueError, ValidationError):
+            return JsonResponse({
+                'status': 'error', 
+                'message': '🚨 COUNTERFEIT ALERT: This tag is not registered!'
+            }, status=404)
+
+@login_required
+def borrow_book(request, book_id):
+    if request.method == "POST":
+        try:
+            book = Book.objects.get(id=book_id)
+            
+            if not book.is_available:
+                return JsonResponse({'status': 'error', 'message': 'This book is already taken!'})
+
+            # Create the Loan record
+            Loan.objects.create(
+                user=request.user,
+                book=book,
+                due_date=timezone.now() + timedelta(days=14), # 2 weeks
+                fine_amount=0.00
+            )
+
+            # Mark as unavailable
+            book.is_available = False
+            book.save()
+
+            return JsonResponse({'status': 'success', 'message': f'Successfully borrowed {book.title}!'})
+        except Book.DoesNotExist:
+            return JsonResponse({'status': 'error', 'message': 'Book not found.'})
     if request.method == "POST":
         # 1. Check Membership Status first
         membership = Membership.objects.filter(user=request.user).first()

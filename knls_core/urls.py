@@ -32,4 +32,5 @@ urlpatterns = [
     path('verify-book/', views.verify_book, name='verify-book'),
     path('dashboard/', views.reader_dashboard, name='reader-dashboard'),
     path('mpesa/callback/', views.mpesa_callback, name='mpesa-callback'),
+    path('borrow-book/<int:book_id>/', views.borrow_book, name='borrow-book'),
 ]
