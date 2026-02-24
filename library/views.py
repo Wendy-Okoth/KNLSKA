@@ -4,11 +4,12 @@ from django.utils import timezone
 from .models import Book
 from django.contrib.auth.decorators import login_required
 from .models import Membership
-from django.utils import timezone
 from datetime import timedelta
 from django.shortcuts import render, redirect
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
+from django.http import JsonResponse
+import json
 
 def calculate_expiry(tier):
     now = timezone.now()
@@ -70,3 +71,28 @@ def signup(request):
     else:
         form = UserCreationForm()
     return render(request, 'signup.html', {'form': form})
+
+
+@login_required
+def scan_page(request):
+    return render(request, 'scan.html')
+
+@login_required
+def verify_book(request):
+    if request.method == "POST":
+        data = json.loads(request.body)
+        scanned_id = data.get('unique_tag')
+        
+        try:
+            book = Book.objects.get(unique_tag=scanned_id)
+            return JsonResponse({
+                'status': 'success',
+                'title': book.title,
+                'author': book.author,
+                'message': '✅ GENUINE KNLS KA COPY'
+            })
+        except Book.DoesNotExist:
+            return JsonResponse({
+                'status': 'error',
+                'message': '🚨 COUNTERFEIT ALERT: This tag is not registered!'
+            }, status=404)

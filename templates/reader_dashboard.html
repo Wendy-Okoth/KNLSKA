@@ -1,0 +1,80 @@
+{% extends "base_reader.html" %}
+
+{% block content %}
+<div class="mb-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div>
+        <h1 class="text-4xl font-black text-black tracking-tighter uppercase italic">Control Center</h1>
+        <p class="text-gray-500 font-medium tracking-tight">Kasarani Library Digital Services.</p>
+    </div>
+    <div class="flex gap-4">
+        <a href="{% url 'scan' %}" class="bg-pine hover:bg-black text-white px-8 py-4 rounded-2xl font-black transition shadow-xl transform hover:-translate-y-1">
+            <i class="fas fa-qrcode mr-2"></i> SCAN BOOK
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+    <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-gray-100 relative group overflow-hidden">
+        <h3 class="text-gray-400 text-[10px] font-black uppercase tracking-widest">Books Borrowed</h3>
+        <p class="text-5xl font-black text-black mt-2">0</p>
+        <div class="mt-4 flex items-center text-green-500 font-bold text-xs uppercase">
+            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span> No Overdues
+        </div>
+    </div>
+
+    <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-gray-100">
+        <h3 class="text-gray-400 text-[10px] font-black uppercase tracking-widest">Account Status</h3>
+        <p class="text-5xl font-black text-pine mt-2 italic">Active</p>
+        <p class="mt-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Verified Member</p>
+    </div>
+
+    <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-gray-100">
+        <h3 class="text-gray-400 text-[10px] font-black uppercase tracking-widest">Catalog Access</h3>
+        <p class="text-5xl font-black text-black mt-2">Live</p>
+        <p class="mt-4 text-xs font-bold text-pine uppercase tracking-widest">Real-time Inventory</p>
+    </div>
+</div>
+
+<div class="bg-white rounded-[3rem] border border-gray-100 shadow-sm overflow-hidden">
+    <div class="p-8 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
+        <h2 class="text-xl font-black italic uppercase tracking-tighter">Inventory Overview</h2>
+        <a href="{% url 'explore' %}" class="text-[10px] font-black text-pine uppercase tracking-[0.3em] hover:underline">View All Books →</a>
+    </div>
+    
+    <div class="divide-y divide-gray-50">
+        {% for book in books|slice:":5" %}
+        <div class="p-8 flex items-center justify-between hover:bg-green-50/30 transition">
+            <div class="flex items-center gap-6">
+                <div class="w-16 h-16 bg-gray-900 rounded-2xl flex items-center justify-center text-white font-black overflow-hidden">
+                    <i class="fas fa-book text-xl text-green-400"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-black text-black">{{ book.title }}</h3>
+                    <p class="text-sm text-gray-400 font-bold italic">{{ book.author }}</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-12">
+                <div class="text-right hidden md:block">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Availability</p>
+                    <span class="text-xs font-black uppercase px-3 py-1 rounded-full {% if book.is_available %}bg-green-100 text-green-600{% else %}bg-red-100 text-red-600{% endif %}">
+                        {% if book.is_available %}In Library{% else %}On Loan{% endif %}
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'scan' %}" class="px-6 py-3 rounded-xl bg-black text-white text-[10px] font-black uppercase tracking-widest hover:bg-pine transition shadow-md">
+                        Borrow
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="p-20 text-center">
+            <i class="fas fa-layer-group text-4xl text-gray-100 mb-4 block"></i>
+            <p class="text-gray-400 font-bold uppercase tracking-widest">No books in catalog yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

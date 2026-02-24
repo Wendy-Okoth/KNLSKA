@@ -1,0 +1,85 @@
+{% extends "base_reader.html" %}
+
+{% block dashboard_content %}
+<div class="max-w-2xl mx-auto">
+    <div class="text-center mb-8">
+        <h2 class="text-3xl font-black text-pine tracking-tighter uppercase italic">AuthentiLib Scanner</h2>
+        <p class="text-accent_brown font-bold text-xs">Kasarani Branch Verification System</p>
+    </div>
+
+    <div class="bg-white border-4 border-light_brown rounded-[3rem] overflow-hidden shadow-2xl relative">
+        <div id="reader" class="w-full bg-black"></div>
+        
+        <div id="scan-overlay" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center transition-all duration-500">
+            <div id="status-icon" class="text-6xl mb-4 text-white"></div>
+            <h3 id="res-title" class="text-2xl font-black text-white mb-2 leading-tight"></h3>
+            <p id="res-msg" class="text-white/90 font-bold mb-8"></p>
+            <button onclick="restartScanner()" class="bg-white text-gray-900 px-8 py-3 rounded-2xl font-black uppercase text-xs hover:bg-light_brown transition">
+                Scan Another
+            </button>
+        </div>
+    </div>
+
+    <div class="mt-8 grid grid-cols-2 gap-4">
+        <div class="bg-pine/5 p-4 rounded-2xl border border-pine/10">
+            <p class="text-[10px] font-black text-pine uppercase mb-1">Status</p>
+            <p class="text-sm font-bold text-gray-700">Camera Active</p>
+        </div>
+        <div class="bg-accent_brown/5 p-4 rounded-2xl border border-accent_brown/10">
+            <p class="text-[10px] font-black text-accent_brown uppercase mb-1">Branch</p>
+            <p class="text-sm font-bold text-gray-700">KNLS Kasarani (KA)</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<script>
+    const scanner = new Html5QrcodeScanner("reader", { 
+        fps: 15, 
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 1.0
+    });
+
+    function onScanSuccess(decodedText) {
+        scanner.clear(); // Stop scanning once we find a code
+        
+        // Send to Django for verification
+        fetch("{% url 'verify-book' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+            body: JSON.stringify({ unique_tag: decodedText })
+        })
+        .then(response => response.json())
+        .then(data => {
+            const overlay = document.getElementById('scan-overlay');
+            const icon = document.getElementById('status-icon');
+            const title = document.getElementById('res-title');
+            const msg = document.getElementById('res-msg');
+
+            overlay.classList.remove('hidden');
+            
+            if (data.status === 'success') {
+                overlay.classList.add('bg-pine/95');
+                icon.innerHTML = '<i class="fas fa-check-circle"></i>';
+                title.innerText = data.title;
+                msg.innerText = data.message;
+            } else {
+                overlay.classList.add('bg-red-600/95');
+                icon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+                title.innerText = "AUTHENTICATION FAILED";
+                msg.innerText = data.message;
+            }
+        });
+    }
+
+    scanner.render(onScanSuccess);
+
+    function restartScanner() {
+        location.reload();
+    }
+</script>
+{% endblock %}
